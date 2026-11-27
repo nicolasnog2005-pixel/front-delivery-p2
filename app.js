@@ -83,3 +83,90 @@ document.getElementById("fechar-modal").onclick = () => {
 };
 
 carregarProdutos();
+
+function renderizarAdmin() {
+  listaAdmin.innerHTML = produtos.map(p => `
+    <tr>
+      <td>${p.nome}</td>
+      <td>${p.categoria}</td>
+      <td>R$ ${Number(p.preco).toFixed(2)}</td>
+      <td>
+        <button onclick="alterarEstoque('${p.id}', -1)">-</button>
+        <strong> ${p.estoque} </strong>
+        <button onclick="alterarEstoque('${p.id}', 1)">+</button>
+      </td>
+      <td>
+        <button onclick="editarProduto('${p.id}')">Editar</button>
+        <button class="perigo" onclick="excluirProduto('${p.id}')">Excluir</button>
+      </td>
+    </tr>
+  `).join("");
+}
+
+document.getElementById("form-produto").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const id = document.getElementById("prod-id").value;
+  const dados = {
+    nome: document.getElementById("prod-nome").value,
+    categoria: document.getElementById("prod-categoria").value,
+    preco: parseFloat(document.getElementById("prod-preco").value),
+    estoque: parseInt(document.getElementById("prod-estoque").value, 10),
+    volume: document.getElementById("prod-volume").value,
+    imagem: document.getElementById("prod-imagem").value,
+    descricao: document.getElementById("prod-descricao").value
+  };
+
+  if (id) {
+    await fetch(`${API_URL}/${id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(dados)
+    });
+  } else {
+    await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(dados)
+    });
+  }
+
+  limparForm();
+  carregarProdutos();
+});
+
+function editarProduto(id) {
+  const p = produtos.find(item => String(item.id) === String(id));
+  if (!p) return;
+  document.getElementById("prod-id").value = p.id;
+  document.getElementById("prod-nome").value = p.nome;
+  document.getElementById("prod-categoria").value = p.categoria;
+  document.getElementById("prod-preco").value = p.preco;
+  document.getElementById("prod-estoque").value = p.estoque;
+  document.getElementById("prod-volume").value = p.volume;
+  document.getElementById("prod-imagem").value = p.imagem;
+  document.getElementById("prod-descricao").value = p.descricao;
+}
+
+async function alterarEstoque(id, delta) {
+  const p = produtos.find(item => String(item.id) === String(id));
+  if (!p) return;
+  const novoEstoque = Math.max(0, Number(p.estoque) + delta);
+  await fetch(`${API_URL}/${id}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ estoque: novoEstoque })
+  });
+  carregarProdutos();
+}
+
+async function excluirProduto(id) {
+  await fetch(`${API_URL}/${id}`, { method: "DELETE" });
+  carregarProdutos();
+}
+
+function limparForm() {
+  document.getElementById("form-produto").reset();
+  document.getElementById("prod-id").value = "";
+}
+
+document.getElementById("btn-cancelar").onclick = limparForm;
