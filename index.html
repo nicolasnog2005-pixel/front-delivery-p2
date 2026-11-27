@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Adega Express P2 — Delivery</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>Adega Express P2</h1>
+    <nav>
+      <button id="btn-vitrine" class="ativo">Vitrine</button>
+      <button id="btn-admin">Painel Admin</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section id="secao-vitrine">
+      <div class="filtros">
+        <input type="text" id="busca" placeholder="Buscar bebida ou combo..." />
+        <select id="filtro-categoria">
+          <option value="Todas">Todas as categorias</option>
+          <option value="Combos">Combos</option>
+          <option value="Cervejas">Cervejas</option>
+          <option value="Destilados">Destilados</option>
+          <option value="Sem Álcool">Sem Álcool</option>
+        </select>
+      </div>
+      <div id="grid-produtos" class="grid"></div>
+    </section>
+
+    <section id="secao-admin" class="oculto">
+      <h2>Gerenciar Produtos e Estoque</h2>
+      <form id="form-produto" class="form-admin">
+        <input type="hidden" id="prod-id" />
+        <input type="text" id="prod-nome" placeholder="Nome do produto" required />
+        <select id="prod-categoria" required>
+          <option value="Combos">Combos</option>
+          <option value="Cervejas">Cervejas</option>
+          <option value="Destilados">Destilados</option>
+          <option value="Sem Álcool">Sem Álcool</option>
+        </select>
+        <input type="number" step="0.01" id="prod-preco" placeholder="Preço (R$)" required />
+        <input type="number" id="prod-estoque" placeholder="Qtd em estoque" required />
+        <input type="text" id="prod-volume" placeholder="Volume (ex: 1L, 6x330ml)" required />
+        <input type="url" id="prod-imagem" placeholder="URL da imagem (Cloudinary)" required />
+        <textarea id="prod-descricao" placeholder="Descrição do produto" required></textarea>
+        <div class="acoes-form">
+          <button type="submit" id="btn-salvar">Salvar Produto</button>
+          <button type="button" id="btn-cancelar" class="secundario">Limpar</button>
+        </div>
+      </form>
+
+      <table class="tabela-admin">
+        <thead>
+          <tr>
+            <th>Produto</th>
+            <th>Categoria</th>
+            <th>Preço</th>
+            <th>Estoque</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="lista-admin"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <div id="modal-detalhes" class="modal oculto">
+    <div class="modal-conteudo">
+      <span id="fechar-modal" class="fechar">&times;</span>
+      <img id="modal-img" src="" alt="" />
+      <h3 id="modal-titulo"></h3>
+      <p id="modal-categoria"></p>
+      <p id="modal-volume"></p>
+      <p id="modal-descricao"></p>
+      <p id="modal-preco" class="preco"></p>
+      <p id="modal-estoque"></p>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
